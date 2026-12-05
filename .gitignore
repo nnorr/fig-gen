@@ -1,0 +1,7 @@
+references/local/
+.claude/
+node_modules
+.figgen-work/
+out/
+*.tmp-*
+.DS_Store

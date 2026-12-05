@@ -1,0 +1,534 @@
+{
+  "skin": "netlist-mono",
+  "version": "1.4.0",
+  "description": "Default datapath theme: clean monochrome schematic in the spirit of netlistsvg (idea only; geometry drawn fresh for fig-gen). Tokens follow references/CONVENTIONS.md §12. All units are print points. Override per figure (meta.style) or per lab theme (a skin file with the same shape; unspecified keys inherit).",
+  "tokens": {
+    "background": "#FFFFFF",
+    "ink": "#000000",
+    "ctrl": "#000000",
+    "fill": {
+      "logic": "#FFFFFF",
+      "storage": "#D9D9D9",
+      "bar": "#BFBFBF",
+      "offchip": "#BFBFBF",
+      "ink": "#000000"
+    },
+    "font": {
+      "family": "Arial, Helvetica, sans-serif",
+      "label_pt": 8,
+      "secondary_pt": 7
+    },
+    "stroke": {
+      "wire": 0.9,
+      "control": 0.9,
+      "emphasis": 1.4,
+      "boundary": 0.6,
+      "outline": {
+        "default": 1
+      },
+      "description": "wire: the one stroke weight of every net (data of any bit width, control dashed at the same weight, clock, reset); bit width is shown only by slash-N labels (CONVENTIONS §1, §2.1; net/stroke-uniform). outline: symbol outlines, kept heavier than wires so blocks read before wires."
+    },
+    "dash": {
+      "control": [
+        3,
+        2.25
+      ],
+      "reset": [
+        1.2,
+        1.8
+      ],
+      "interrupt": [
+        1.2,
+        1.8
+      ],
+      "sideband": [
+        4.5,
+        2.25
+      ],
+      "power": [
+        4.5,
+        1.5,
+        1.5,
+        1.5
+      ],
+      "boundary": [
+        3,
+        2
+      ],
+      "domain_clock": [
+        6,
+        2
+      ],
+      "domain_reset": [
+        4,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "domain_power": [
+        5,
+        2,
+        1,
+        2
+      ],
+      "description": "Dash patterns of nets and microarch links scale with stroke.wire (control 3.33× / 2.5× the wire stroke; reset and interrupt 1.33× / 2×; sideband and power ×1.5 of their 0.6 pt originals) so dashes stay readable at the wire weight. boundary and domain_* dash group/chip and domain outlines drawn at stroke.boundary.",
+      "microarch_description": "stroke.emphasis: emphasized block outline and DMA links; stroke.boundary with dash.boundary: group/chip outlines; dash.domain_*: drawn clock/reset/power domain boundaries; dash.interrupt/sideband/power: microarch link classes."
+    },
+    "net_label": {
+      "max_wire_distance_pt": 12,
+      "leader_max_pt": 24,
+      "leader_gap_pt": 1.5,
+      "description": "A net name sits at most max_wire_distance_pt from its own wire, nearer to it than to any other net's wire and nearer to it than to any block outline it faces (label/ambiguous-anchor); the placer offers only such spots. A net with label_placement leader/auto whose name has no spot on its wire gets a leader label: an orthogonal leader of at most leader_max_pt (one bend at most, the wire stroke, no marker) from its own wire to the text, ending leader_gap_pt short of it."
+    },
+    "junction_diam_factor": 3,
+    "junction_min_diam": 2.4,
+    "junction_description": "Junction dot diameter = junction_diam_factor × the net stroke (never below junction_min_diam), so a dot reads as a dot at any wire weight.",
+    "arrow": {
+      "length": 5,
+      "width": 3.6,
+      "description": "One arrowhead size per figure (arrow/nonuniform): about 5.6× the 0.9 pt wire stroke long and 4× wide (the 4.5 × 3.2 pt head of the 0.6 pt wire, scaled); never shortened to fit a short run (arrow/no-room). The layout keeps the last run into a pin at least this long plus route.arrow_min_shaft_pt.",
+      "at": [
+        "data",
+        "control",
+        "clock",
+        "reset"
+      ]
+    },
+    "bus_slash": {
+      "length": 5,
+      "offset": 7,
+      "label_gap": 1.5,
+      "description": "Slash-N width mark: length 5 pt (a 10 pt run between layers holds the slash, its number and a full arrowhead), offset from the source, gap to its number."
+    },
+    "min_gap": {
+      "wire": 6,
+      "block": 14
+    },
+    "block_margin": 5,
+    "route": {
+      "jog_min_offset_pt": 12,
+      "max_crossings": {
+        "data": 2,
+        "control": 8,
+        "mixed": 6
+      },
+      "crossing_weight": 100,
+      "description": "jog_min_offset_pt: a data-net level change shorter than this is a redundant jog (error). max_crossings: warning thresholds per net class. crossing_weight: straightening cost of one wire crossing relative to a redundant jog (1000) and a bend (1).",
+      "min_parallel_gap_pt": 4,
+      "long_feedback_ratio": 0.5,
+      "connector_min_layers": 2,
+      "collinear_gap_pt": 1.5,
+      "connector_layers_description": "connector_min_layers: a returning net becomes a connector pair only between blocks at least this many drawn block layers apart; nearer blocks keep the wire, routed above or below them (never decided by tag positions). collinear_gap_pt: parallel runs of two nets closer than this over more than 0.5 pt read as one wire (wire/collinear-overlap, error in every format); the router keeps min_parallel_gap_pt between them.",
+      "frame_gap_pt": 6,
+      "dot_arrow_clearance": 8,
+      "detour_ratio": 1.8,
+      "detour_min_fraction": 0.2,
+      "outer_channel_min_fraction": 0.15,
+      "detour_description": "A routed branch is a long detour (route/long-loop, converted to a named connector pair) when it is at least detour_ratio × its Manhattan distance and longer by detour_min_fraction × the content width, or when it leaves the blocks' extent (runs around the figure) between two ends inside it and is longer by outer_channel_min_fraction × the width; long_feedback_ratio still bounds returns and wrap-arounds.",
+      "arrow_min_shaft_pt": 0,
+      "straighten_max_evaluations": 50000,
+      "readability": {
+        "max_crossings_per_net": 1,
+        "max_wire_length_ratio": 1.6,
+        "description": "Study figures warn (route/readability) when wires cross more than max_crossings_per_net times per drawn net, or run longer than max_wire_length_ratio × the direct distance between their ends. Both are reported for every figure in the receipt (route.readability)."
+      },
+      "straighten_budget_description": "straighten_max_evaluations: the straightening search stops after scoring this many candidate layouts per layout plan and keeps the best route found (route/straighten-budget, info). Paper figures need at most about 12 000; large study figures would otherwise take minutes. Deterministic, so a figure always renders the same.",
+      "arrow_min_shaft_description": "arrow_min_shaft_pt: a sink's last run must hold the full arrowhead plus this shaft (0: a head may exactly fill its run, never shortened); the layout moves the riser back (without hugging the upstream block) first, else arrow/no-room.",
+      "dot_arrow_description": "dot_arrow_clearance: minimum distance (pt) from a junction dot center to the base of any arrowhead of the same net and to any pin anchor of the net (route/dot-near-arrow).",
+      "long_feedback_description": "long_feedback_ratio: a returning (backward) branch spanning more than this fraction of the figure width is drawn with named connectors (route/long-feedback). frame_gap_pt: minimum distance of a wire running parallel to a region frame (region/wire-hugs-frame)."
+    }
+  },
+  "elk": {
+    "variants": {
+      "2col": {
+        "elk.layered.spacing.nodeNodeBetweenLayers": 22,
+        "elk.spacing.nodeNode": 4,
+        "elk.spacing.edgeNode": 6,
+        "elk.spacing.edgeEdge": 6,
+        "elk.layered.spacing.edgeNodeBetweenLayers": 7,
+        "elk.layered.spacing.edgeEdgeBetweenLayers": 6
+      },
+      "1col": {
+        "elk.layered.spacing.nodeNodeBetweenLayers": 21,
+        "elk.spacing.nodeNode": 4,
+        "elk.spacing.edgeNode": 5,
+        "elk.spacing.edgeEdge": 6,
+        "elk.layered.spacing.edgeNodeBetweenLayers": 6,
+        "elk.layered.spacing.edgeEdgeBetweenLayers": 6
+      },
+      "study": {
+        "elk.layered.spacing.nodeNodeBetweenLayers": 30,
+        "elk.spacing.nodeNode": 8,
+        "elk.spacing.edgeNode": 8,
+        "elk.spacing.edgeEdge": 8,
+        "elk.layered.spacing.edgeNodeBetweenLayers": 10,
+        "elk.layered.spacing.edgeEdgeBetweenLayers": 8
+      }
+    },
+    "min_layer_gap": 10,
+    "min_layer_gap_description": "Floor for the gap between layers in tight retries: a width slash, its number and an arrowhead must fit on any wire between two layers (width/missing).",
+    "study_description": "Study format (one figure sized to content, no column): roomier than 2col (layers 30 pt apart, 8 pt edge/node gaps) so dense RTL analysis figures keep labels off outlines and wires apart without a column-driven spread."
+  },
+  "symbols": {
+    "mux": {
+      "style": "bar",
+      "indices": false,
+      "index_font": "secondary",
+      "index_gap": 1.5,
+      "select_side": "NORTH",
+      "bar": {
+        "width": 5,
+        "pin_pitch": 12,
+        "fill": "ink"
+      },
+      "trapezoid": {
+        "width": 16,
+        "pin_pitch": 12,
+        "taper_ratio": 0.5,
+        "end_pad": 8,
+        "fill": "logic",
+        "index_inset": 1
+      }
+    },
+    "gates": {
+      "parametric": "ieee-distinctive",
+      "description": "Gate-level symbols (AND/OR/XOR/NAND/NOR/XNOR/NOT/BUF, n inputs) drawn from parameters; inverted pins get bubbles (diameter 4 pt, CONVENTIONS §4.1) tangent to the body outline, with the outline stroke. Used for comb gate ops with more than two inputs, inversions, or inside gate-level regions.",
+      "width": 22,
+      "pin_pitch": 6,
+      "min_height": 16,
+      "bubble_diameter": 4,
+      "xor_gap": 3.5,
+      "fill": "logic"
+    },
+    "blackbox": {
+      "hatch_spacing": 5,
+      "hatch_stroke": 0.5,
+      "hatch_color": "#BFBFBF"
+    },
+    "region_frame": {
+      "dash": [
+        2,
+        2
+      ],
+      "stroke": 0.5,
+      "pad": 5
+    },
+    "join": {
+      "parametric": "concat-box",
+      "description": "Concatenation (CONVENTIONS §2.3.3): hollow outlined box with the word concat only; inputs enter on the left, MSB field on top by convention, each keeping its width slash on its wire. No destination bit ranges are printed.",
+      "min_width": 14,
+      "pin_pitch": 12,
+      "fill": "logic",
+      "label": "concat",
+      "label_font": "secondary",
+      "label_gap": 1.5
+    },
+    "split": {
+      "parametric": "bus-ripper",
+      "description": "Split (CONVENTIONS §2.3.1): the source bus is a spine; each slice leaves through a 45° ripper stub labeled [msb:lsb]; no junction dot, no body.",
+      "pin_pitch": 12,
+      "stub": 5,
+      "in_stub": 8,
+      "label_font": "secondary",
+      "label_gap": 1.5,
+      "dot_at_tap": false
+    },
+    "register": {
+      "width_pt": 14,
+      "size": [
+        14,
+        24
+      ],
+      "fill": "storage",
+      "body": [
+        {
+          "el": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 14,
+          "height": 24,
+          "role": "outline"
+        },
+        {
+          "el": "path",
+          "d": "M4 24 L7 19.5 L10 24",
+          "role": "wedge"
+        }
+      ],
+      "pins": {
+        "d": {
+          "x": 0,
+          "y": 12,
+          "side": "WEST",
+          "class": "data"
+        },
+        "q": {
+          "x": 14,
+          "y": 12,
+          "side": "EAST",
+          "class": "data"
+        },
+        "en": {
+          "x": 7,
+          "y": 0,
+          "side": "NORTH",
+          "class": "control",
+          "optional": "enable"
+        },
+        "rst": {
+          "x": 10.5,
+          "y": 24,
+          "side": "SOUTH",
+          "class": "reset",
+          "optional": "reset_pin"
+        }
+      }
+    },
+    "xor": {
+      "size": [
+        24,
+        20
+      ],
+      "fill": "logic",
+      "body": [
+        {
+          "el": "path",
+          "d": "M0 0 Q6 10 0 20",
+          "role": "line"
+        },
+        {
+          "el": "path",
+          "d": "M5 0 Q15 0 24 10 Q15 20 5 20 Q11 10 5 0 Z",
+          "role": "outline"
+        },
+        {
+          "el": "path",
+          "d": "M0 5 L7.25 5 M0 15 L7.25 15",
+          "role": "line"
+        }
+      ],
+      "pins": {
+        "in0": {
+          "x": 0,
+          "y": 5,
+          "side": "WEST",
+          "class": "data"
+        },
+        "in1": {
+          "x": 0,
+          "y": 15,
+          "side": "WEST",
+          "class": "data"
+        },
+        "out": {
+          "x": 24,
+          "y": 10,
+          "side": "EAST",
+          "class": "data"
+        }
+      }
+    },
+    "and": {
+      "size": [
+        22,
+        20
+      ],
+      "fill": "logic",
+      "body": [
+        {
+          "el": "path",
+          "d": "M2 0 L12 0 A10 10 0 0 1 12 20 L2 20 Z",
+          "role": "outline"
+        },
+        {
+          "el": "path",
+          "d": "M0 5 L2 5 M0 15 L2 15",
+          "role": "line"
+        }
+      ],
+      "pins": {
+        "in0": {
+          "x": 0,
+          "y": 5,
+          "side": "WEST",
+          "class": "data"
+        },
+        "in1": {
+          "x": 0,
+          "y": 15,
+          "side": "WEST",
+          "class": "data"
+        },
+        "out": {
+          "x": 22,
+          "y": 10,
+          "side": "EAST",
+          "class": "data"
+        }
+      }
+    },
+    "or": {
+      "size": [
+        24,
+        20
+      ],
+      "fill": "logic",
+      "body": [
+        {
+          "el": "path",
+          "d": "M2 0 Q14 0 24 10 Q14 20 2 20 Q8 10 2 0 Z",
+          "role": "outline"
+        },
+        {
+          "el": "path",
+          "d": "M0 5 L4.25 5 M0 15 L4.25 15",
+          "role": "line"
+        }
+      ],
+      "pins": {
+        "in0": {
+          "x": 0,
+          "y": 5,
+          "side": "WEST",
+          "class": "data"
+        },
+        "in1": {
+          "x": 0,
+          "y": 15,
+          "side": "WEST",
+          "class": "data"
+        },
+        "out": {
+          "x": 24,
+          "y": 10,
+          "side": "EAST",
+          "class": "data"
+        }
+      }
+    },
+    "add": {
+      "size": [
+        20,
+        32
+      ],
+      "fill": "logic",
+      "body": [
+        {
+          "el": "path",
+          "d": "M0 0 L20 8 L20 24 L0 32 L0 19 L4 16 L0 13 Z",
+          "role": "outline"
+        }
+      ],
+      "text": {
+        "value": "+",
+        "x": 12,
+        "y": 16,
+        "font": "label"
+      },
+      "pins": {
+        "in0": {
+          "x": 0,
+          "y": 6,
+          "side": "WEST",
+          "class": "data"
+        },
+        "in1": {
+          "x": 0,
+          "y": 26,
+          "side": "WEST",
+          "class": "data"
+        },
+        "out": {
+          "x": 20,
+          "y": 16,
+          "side": "EAST",
+          "class": "data"
+        }
+      }
+    },
+    "pipeline_register": {
+      "parametric": "bar",
+      "width": 7,
+      "lane_pitch": 12,
+      "margin": 12,
+      "fill": "bar",
+      "outline": true,
+      "wedge": true,
+      "label": {
+        "above": true,
+        "font": "secondary",
+        "placement": "after-routing"
+      }
+    },
+    "port": {
+      "parametric": "label-pin",
+      "height": 8,
+      "gap": 2.5,
+      "font": "label"
+    },
+    "op_circle": {
+      "parametric": "circle-operator",
+      "description": "Arithmetic and GF operators drawn as a circle with the operator stroked inside (⊕ GF add/XOR, ⊗ GF multiply, + adder, − subtractor, × multiplier); the glyph is the name, no text.",
+      "diameter": 12,
+      "fill": "logic"
+    },
+    "truncate": {
+      "parametric": "wire-label",
+      "description": "Truncation (CONVENTIONS §2.3.2): one contiguous range kept is a [msb:lsb] label on the straight wire, no symbol.",
+      "min_length": 16,
+      "label_font": "secondary",
+      "label_gap": 1.5
+    },
+    "extend": {
+      "parametric": "box",
+      "description": "Sign/zero extension (CONVENTIONS §2.3.4): hollow outlined box with sext or zext, one input, one output.",
+      "fill": "logic",
+      "labels": {
+        "sign": "sext",
+        "zero": "zext"
+      },
+      "label_font": "secondary"
+    },
+    "replicate": {
+      "parametric": "box",
+      "description": "Replication (CONVENTIONS §2.3.5): hollow outlined box with the words repl ×N ({N} is the count), one input, output N x input width.",
+      "fill": "logic",
+      "label": "repl ×{N}",
+      "label_font": "secondary"
+    },
+    "connector": {
+      "parametric": "off-page-connector",
+      "description": "Named off-page connector (CONVENTIONS §1.6): a hollow tag pointing along the flow with the net name inside, drawn in pairs at the source and the sink of a long feedback/return net instead of a loop across the figure.",
+      "height": 10,
+      "tip": 4,
+      "pad": 2,
+      "fill": "logic",
+      "label_font": "secondary"
+    }
+  },
+  "yosys_cell_map": {
+    "$mux": "mux",
+    "$pmux": "mux",
+    "$dff": "register",
+    "$adff": "register",
+    "$dffe": "register",
+    "$adffe": "register",
+    "$xor": "xor",
+    "$and": "and",
+    "$or": "or",
+    "$add": "add",
+    "$concat": "join"
+  },
+  "glyph_lint": {
+    "solid_bar_is_mux": true,
+    "solid_bar_max_width": 8,
+    "mux_requires_select": true,
+    "forbid_split_join_bars": true,
+    "reserved_label_prefixes": [
+      "[",
+      "{"
+    ]
+  }
+}

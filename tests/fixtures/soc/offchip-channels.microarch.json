@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "figure_type": "microarch",
+  "meta": {
+    "title": "PicoSoC overview",
+    "caption": "Overview of PicoSoC (top picosoc, overview view of the whole design, scope = top). The PicoRV32 core is the only manager on its native 32-bit valid/ready memory interface, decoded in the top into on-chip SRAM, the SPI flash controller (execute-in-place window; its configuration register sits at 0x0200_0000), the UART registers and the external user-peripheral port. Clock, reset and interrupt inputs omitted.",
+    "print": {
+      "profile": "ieee",
+      "variants": [
+        "2col",
+        "1col"
+      ]
+    },
+    "style": {
+      "grayscale": true,
+      "svg_profile": "figma-safe",
+      "connectors": false
+    }
+  },
+  "view": {
+    "preset": "overview",
+    "scope": ""
+  },
+  "blocks": [
+    {
+      "id": "cpu",
+      "kind": "core",
+      "label": "PicoRV32 core"
+    },
+    {
+      "id": "memory",
+      "kind": "memory",
+      "label": "SRAM"
+    },
+    {
+      "id": "spimemio",
+      "kind": "peripheral",
+      "label": "SPI flash controller",
+      "short_label": "Flash controller"
+    },
+    {
+      "id": "simpleuart",
+      "kind": "peripheral",
+      "label": "UART"
+    },
+    {
+      "id": "iomem_dev",
+      "kind": "offchip",
+      "label": "User peripherals"
+    },
+    {
+      "id": "flash",
+      "kind": "offchip",
+      "label": "SPI flash"
+    },
+    {
+      "id": "serial",
+      "kind": "offchip",
+      "label": "Serial port"
+    }
+  ],
+  "links": [
+    {
+      "id": "l_flash",
+      "from": "spimemio",
+      "to": "flash",
+      "class": "data",
+      "bidir": true,
+      "width": 4,
+      "label": "Quad SPI"
+    },
+    {
+      "id": "l_serial",
+      "from": "simpleuart",
+      "to": "serial",
+      "class": "data",
+      "bidir": true,
+      "label": "serial TX/RX"
+    }
+  ],
+  "groups": [
+    {
+      "id": "g_scope",
+      "label": "PicoSoC",
+      "style": "chip",
+      "members": [
+        "cpu",
+        "spimemio",
+        "simpleuart",
+        "memory"
+      ]
+    }
+  ],
+  "fabrics": [
+    {
+      "id": "membus",
+      "protocol": "custom",
+      "addr_width": 32,
+      "data_width": 32,
+      "topology": "bus",
+      "memory_mapped": true,
+      "label": "PicoRV32 native memory bus"
+    }
+  ],
+  "attachments": [
+    {
+      "id": "at_cpu",
+      "fabric": "membus",
+      "block": "cpu",
+      "role": "manager"
+    },
+    {
+      "id": "at_sram",
+      "fabric": "membus",
+      "block": "memory",
+      "role": "subordinate",
+      "address": {
+        "base": "0x0000_0000",
+        "size": "0x0000_0400"
+      }
+    },
+    {
+      "id": "at_flash",
+      "fabric": "membus",
+      "block": "spimemio",
+      "role": "subordinate",
+      "address": {
+        "base": "0x0000_0400",
+        "end": "0x01FF_FFFF",
+        "label": "flash (execute in place)"
+      }
+    },
+    {
+      "id": "at_uart",
+      "fabric": "membus",
+      "block": "simpleuart",
+      "role": "subordinate",
+      "address": {
+        "base": "0x0200_0004",
+        "size": "0x0000_0008"
+      }
+    },
+    {
+      "id": "at_iomem",
+      "fabric": "membus",
+      "block": "iomem_dev",
+      "role": "subordinate",
+      "address": {
+        "base": "0x0300_0000",
+        "end": "0xFFFF_FFFF"
+      }
+    }
+  ],
+  "address_map": {
+    "table": true,
+    "alignment": "0x4"
+  }
+}

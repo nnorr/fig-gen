@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import verilator from '../lib/rtl/verilator.mjs';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const cli = (args) => spawnSync(process.execPath, [path.join(root, 'bin', 'fig-gen.mjs'), ...args], { encoding: 'utf8' });
+const detected = await verilator.detect();
+
+// A failing command names the problem in one line and lists its next steps as
+// `fix:` lines; it never dumps a bare stack trace.
+test('an unexpected failure prints a diagnostic with fix lines, not a stack', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'figgen-cli-'));
+  try {
+    const bad = path.join(dir, 'bad.json');
+    fs.writeFileSync(bad, '{"figure_type": "datapath"');
+    const r = cli(['render', 'datapath', bad, path.join(dir, 'out')]);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /^error input\/invalid-json: /m);
+    assert.match(r.stderr, /^ {2}fix: /m);
+    assert.doesNotMatch(r.stderr, /^\s+at /m, 'no stack frames');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('draft/budget-exceeded shows how to narrow the scope', { skip: !detected.available && 'verilator not installed' }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'figgen-cli-'));
+  try {
+    // RTL inside the skill is refused as evidence: work on a copy.
+    const fixture = path.join(dir, 'rtl');
+    fs.mkdirSync(fixture);
+    fs.copyFileSync(path.join(root, 'tests', 'fixtures', 'rtl', 'iface', 'iface_top.sv'), path.join(fixture, 'iface_top.sv'));
+    const netlist = await verilator.extract({ files: [path.join(fixture, 'iface_top.sv')], top: 'iface_top', work_dir: path.join(dir, 'w'), source_root: fixture });
+    const n = path.join(dir, 'n.json');
+    fs.writeFileSync(n, JSON.stringify(netlist));
+    const r = cli(['draft', '--view', 'overview', '--scope', '', '--netlist', n, '--out', path.join(dir, 'f.json'), '--budget-seconds', '0']);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /^error draft\/budget-exceeded: /m);
+    assert.match(r.stderr, /^ {2}fix: .*(--scope|--blackbox)/m);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

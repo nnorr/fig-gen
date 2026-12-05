@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "figure_type": "microarch",
+  "meta": {
+    "title": "PicoSoC overview",
+    "caption": "Overview view of the whole design (top picosoc, MEM_WORDS = 256). The RV32IMC PicoRV32 CPU is the only manager on its native valid/ready bus. Windows follow the documented map; in the RTL decode the SRAM is 1 KiB and reads above it, up to 0x00FF_FFFF, go to the flash. The RTL raises iomem_valid from 0x0200_0000. Arrows point away from the manager; dotted lines are interrupts. Clock and reset omitted.",
+    "print": {
+      "profile": "ieee",
+      "variants": [
+        "2col",
+        "1col"
+      ]
+    },
+    "style": {
+      "grayscale": true,
+      "connectors": false
+    }
+  },
+  "view": {
+    "preset": "overview",
+    "scope": ""
+  },
+  "blocks": [
+    {
+      "id": "cpu",
+      "kind": "core",
+      "label": "PicoRV32 CPU",
+      "short_label": "CPU"
+    },
+    {
+      "id": "memory",
+      "kind": "memory",
+      "label": "On-chip SRAM",
+      "short_label": "SRAM",
+      "sublabel": "1 KiB"
+    },
+    {
+      "id": "spimemio",
+      "kind": "peripheral",
+      "label": "SPI flash controller",
+      "short_label": "SPI flash"
+    },
+    {
+      "id": "simpleuart",
+      "kind": "peripheral",
+      "label": "UART"
+    },
+    {
+      "id": "iomem",
+      "kind": "offchip",
+      "label": "User peripherals"
+    },
+    {
+      "id": "extirq",
+      "kind": "offchip",
+      "label": "Interrupt sources"
+    },
+    {
+      "id": "flash",
+      "kind": "offchip",
+      "label": "Serial flash"
+    },
+    {
+      "id": "serial",
+      "kind": "offchip",
+      "label": "Serial line"
+    }
+  ],
+  "fabrics": [
+    {
+      "id": "membus",
+      "protocol": "custom",
+      "label": "Native memory bus (valid/ready)",
+      "short_label": "Memory bus",
+      "addr_width": 32,
+      "data_width": 32,
+      "topology": "bus",
+      "memory_mapped": true
+    }
+  ],
+  "attachments": [
+    {
+      "id": "at_cpu",
+      "fabric": "membus",
+      "block": "cpu",
+      "role": "manager"
+    },
+    {
+      "id": "at_sram",
+      "fabric": "membus",
+      "block": "memory",
+      "role": "subordinate",
+      "address": {
+        "base": "0x0000_0000",
+        "end": "0x00FF_FFFF"
+      }
+    },
+    {
+      "id": "at_flash",
+      "fabric": "membus",
+      "block": "spimemio",
+      "role": "subordinate",
+      "label": "XIP read, config register",
+      "address": {
+        "base": "0x0100_0000",
+        "end": "0x01FF_FFFF"
+      }
+    },
+    {
+      "id": "at_uart",
+      "fabric": "membus",
+      "block": "simpleuart",
+      "role": "subordinate",
+      "address": {
+        "base": "0x0200_0004",
+        "size": "0x8"
+      }
+    },
+    {
+      "id": "at_iomem",
+      "fabric": "membus",
+      "block": "iomem",
+      "role": "subordinate",
+      "label": "iomem",
+      "address": {
+        "base": "0x0300_0000",
+        "end": "0xFFFF_FFFF"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l_qspi",
+      "from": "spimemio",
+      "to": "flash",
+      "class": "data",
+      "bidir": true,
+      "label": "Quad SPI"
+    },
+    {
+      "id": "l_ser",
+      "from": "simpleuart",
+      "to": "serial",
+      "class": "data",
+      "bidir": true,
+      "label": "TX / RX"
+    },
+    {
+      "id": "l_irq5",
+      "from": "extirq",
+      "to": "cpu",
+      "class": "interrupt",
+      "label": "IRQ 5 to 7"
+    }
+  ],
+  "groups": [
+    {
+      "id": "g_soc",
+      "label": "PicoSoC",
+      "style": "chip",
+      "members": [
+        "cpu",
+        "memory",
+        "spimemio",
+        "simpleuart"
+      ]
+    }
+  ],
+  "address_map": {
+    "table": true,
+    "alignment": "0x4"
+  }
+}
