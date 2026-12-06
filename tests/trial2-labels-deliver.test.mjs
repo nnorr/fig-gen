@@ -17,7 +17,7 @@ import { renderMicroarch } from '../lib/render/microarch.mjs';
 import { validateSchema } from '../lib/validate.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = path.join(root, 'bin', 'fig-gen.mjs');
+const cli = path.join(root, 'cli', 'fig-gen.mjs');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'figgen-trial2-'));
 const example = (name) => path.join(root, 'examples', name);
 const errors = (r) => r.diagnostics.filter((d) => d.severity === 'error');

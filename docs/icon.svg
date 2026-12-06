@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64">
+  <!-- fig-gen's own drawing vocabulary, from a fig-gen render of an accumulator:
+       0.9/1.0 strokes, #D9D9D9 register with a clock chevron, XOR circle,
+       filled arrowheads, bus slashes, junction dot. Scaled 1.2x for the icon. -->
+  <rect x="0" y="0" width="64" height="64" fill="#FFFFFF"/>
+  <g transform="translate(0 -0.6)" stroke-linecap="butt" stroke-linejoin="miter">
+    <!-- input bus -->
+    <path d="M3 28 L12 28" fill="none" stroke="#000" stroke-width="1.08"/>
+    <path d="M5.38 30.12 L9.62 25.88" fill="none" stroke="#000" stroke-width="1.08"/>
+    <!-- XOR -->
+    <circle cx="19.2" cy="28" r="7.2" fill="#FFF" stroke="#000" stroke-width="1.2"/>
+    <path d="M12 28 L26.4 28 M19.2 20.8 L19.2 35.2" fill="none" stroke="#000" stroke-width="1.2"/>
+    <!-- XOR to register -->
+    <path d="M26.4 28 L29 28" fill="none" stroke="#000" stroke-width="1.08"/>
+    <path d="M29 30.16 L35 28 L29 25.84 Z" fill="#000"/>
+    <!-- register -->
+    <rect x="35" y="13.6" width="16.8" height="28.8" fill="#D9D9D9" stroke="#000" stroke-width="1.2"/>
+    <path d="M39.8 42.4 L43.4 37 L47 42.4" fill="none" stroke="#000" stroke-width="1.08"/>
+    <!-- output bus and feedback -->
+    <path d="M51.8 28 L56 28" fill="none" stroke="#000" stroke-width="1.08"/>
+    <path d="M56 30.16 L62 28 L56 25.84 Z" fill="#000"/>
+    <path d="M51.8 28 L54 28 L54 49.5 L19.2 49.5 L19.2 41.2" fill="none" stroke="#000" stroke-width="1.08"/>
+    <path d="M21.36 41.2 L19.2 35.2 L17.04 41.2 Z" fill="#000"/>
+    <circle cx="54" cy="28" r="1.62" fill="#000"/>
+    <path d="M35.38 51.62 L39.62 47.38" fill="none" stroke="#000" stroke-width="1.08"/>
+  </g>
+</svg>

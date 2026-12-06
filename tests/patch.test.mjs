@@ -154,7 +154,7 @@ test('fig-gen patch: CLI applies a script, logs it, and writes nothing on reject
     fs.writeFileSync(file, JSON.stringify(figure(), null, 2));
     const script = path.join(dir, 'edits.json');
     fs.writeFileSync(script, JSON.stringify({ note: 'names from the RTL', ops: [{ op: 'rename', id: 'u', label: 'scale unit' }] }));
-    const ok = spawnSync(process.execPath, [path.join(root, 'bin/fig-gen.mjs'), 'patch', file, '--script', script, '--author', 'tester'], { encoding: 'utf8' });
+    const ok = spawnSync(process.execPath, [path.join(root, 'cli/fig-gen.mjs'), 'patch', file, '--script', script, '--author', 'tester'], { encoding: 'utf8' });
     assert.equal(ok.status, 0, ok.stderr + ok.stdout);
     assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).elements.find((e) => e.id === 'u').label, 'scale unit');
     const log = JSON.parse(fs.readFileSync(path.join(dir, 'f.datapath.edits.json'), 'utf8'));
@@ -162,7 +162,7 @@ test('fig-gen patch: CLI applies a script, logs it, and writes nothing on reject
     assert.equal(log.entries[0].note, 'names from the RTL');
     assert.match(fs.readFileSync(path.join(dir, 'f.datapath.edits.md'), 'utf8'), /rename/);
     const before = fs.readFileSync(file, 'utf8');
-    const bad = spawnSync(process.execPath, [path.join(root, 'bin/fig-gen.mjs'), 'patch', file, '--op', '{"op":"remove-net","id":"n_sel"}'], { encoding: 'utf8' });
+    const bad = spawnSync(process.execPath, [path.join(root, 'cli/fig-gen.mjs'), 'patch', file, '--op', '{"op":"remove-net","id":"n_sel"}'], { encoding: 'utf8' });
     assert.equal(bad.status, 1);
     assert.match(bad.stdout, /patch rejected: nothing written/);
     assert.equal(fs.readFileSync(file, 'utf8'), before);

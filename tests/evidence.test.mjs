@@ -18,7 +18,7 @@ const fixture = path.join(root, 'tests', 'fixtures', 'rtl', 'tiny', 'tiny_top.sv
 const detected = await verilator.detect();
 const skip = !detected.available && 'verilator not installed';
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
-const cli = (...args) => spawnSync(process.execPath, [path.join(root, 'bin', 'fig-gen.mjs'), ...args], { encoding: 'utf8' });
+const cli = (...args) => spawnSync(process.execPath, [path.join(root, 'cli', 'fig-gen.mjs'), ...args], { encoding: 'utf8' });
 
 test('paths in the installation, tests/fixtures or a marked work dir are self-authored', () => {
   assert.match(selfAuthoredReason(fixture), /fig-gen installation/);

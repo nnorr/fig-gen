@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import verilator from '../lib/rtl/verilator.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = (args) => spawnSync(process.execPath, [path.join(root, 'bin', 'fig-gen.mjs'), ...args], { encoding: 'utf8' });
+const cli = (args) => spawnSync(process.execPath, [path.join(root, 'cli', 'fig-gen.mjs'), ...args], { encoding: 'utf8' });
 const detected = await verilator.detect();
 
 // A failing command names the problem in one line and lists its next steps as

@@ -10,7 +10,7 @@ config, never in this repository.
 
 `--adapter <id>` → `FIGGEN_ADAPTER` → `default_adapter` in
 `fig-gen.config.json` → `verilator`. List what is visible with
-`node bin/fig-gen.mjs adapters`.
+`node cli/fig-gen.mjs adapters`.
 
 ## Plug-in forms
 

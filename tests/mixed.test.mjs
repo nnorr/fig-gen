@@ -21,7 +21,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const detected = await verilator.detect();
 const skip = !detected.available && 'verilator not installed';
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
-const cli = (...args) => spawnSync(process.execPath, [path.join(root, 'bin', 'fig-gen.mjs'), ...args], { encoding: 'utf8' });
+const cli = (...args) => spawnSync(process.execPath, [path.join(root, 'cli', 'fig-gen.mjs'), ...args], { encoding: 'utf8' });
 const errors = (diags) => diags.filter((d) => d.severity === 'error');
 
 test('gate regions draw IEEE gates, blackboxes are hatched (unframed by default), gate regions framed, legend shown for >2 levels', async () => {

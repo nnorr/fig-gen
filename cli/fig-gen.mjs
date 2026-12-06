@@ -110,7 +110,7 @@ const kv = (list = []) => Object.fromEntries(list.map((s) => { const i = s.index
 const print = (value) => process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
 const line = (d) => `${d.severity} ${d.code}: ${d.message}`;
 // Where in fig-gen's own code an unexpected error was thrown, for a bug report.
-const bugSite = (error) => (error.stack || '').split('\n').find((l) => /\/(lib|bin)\//.test(l))?.trim().replace(/^at /, '').replace(/(\()?file:\/\/\S*?\/((lib|bin)\/)/, '$1$2') ?? '';
+const bugSite = (error) => (error.stack || '').split('\n').find((l) => /\/(lib|cli)\//.test(l))?.trim().replace(/^at /, '').replace(/(\()?file:\/\/\S*?\/((lib|cli)\/)/, '$1$2') ?? '';
 // A stopping diagnostic with the next steps it supports, one `fix:` line each.
 const withFixes = (d) => [line(d), ...(d.supportedFixes || []).map((f) => `  fix: ${f}`)].join('\n');
 

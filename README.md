@@ -89,7 +89,7 @@ Install as a Claude Code plugin (Node.js dependencies are installed with it):
 ```
 
 Then check the tools once: ask Claude to run fig-gen's `doctor`, or run
-`node <plugin dir>/bin/fig-gen.mjs doctor`.
+`node <plugin dir>/cli/fig-gen.mjs doctor`.
 
 Or install as a personal skill (all projects):
 
@@ -97,14 +97,14 @@ Or install as a personal skill (all projects):
 git clone https://github.com/nnorr/fig-gen.git ~/.claude/skills/fig-gen
 cd ~/.claude/skills/fig-gen
 npm ci
-node bin/fig-gen.mjs doctor
+node cli/fig-gen.mjs doctor
 ```
 
 Or as a project skill (checked into / next to one repository):
 
 ```bash
 git clone https://github.com/nnorr/fig-gen.git .claude/skills/fig-gen
-cd .claude/skills/fig-gen && npm ci && node bin/fig-gen.mjs doctor
+cd .claude/skills/fig-gen && npm ci && node cli/fig-gen.mjs doctor
 ```
 
 Restart Claude Code afterwards so it picks up `SKILL.md`.
@@ -129,21 +129,21 @@ server or vendor tool; site-specific tools are plugged in through
 
 ```bash
 # figures without RTL
-node bin/fig-gen.mjs validate datapath examples/datapath-pipelined-xor.json --json
-node bin/fig-gen.mjs deliver  datapath examples/datapath-pipelined-xor.json out/xor
-node bin/fig-gen.mjs deliver  microarch examples/microarch-soc-accelerator.json out/soc
+node cli/fig-gen.mjs validate datapath examples/datapath-pipelined-xor.json --json
+node cli/fig-gen.mjs deliver  datapath examples/datapath-pipelined-xor.json out/xor
+node cli/fig-gen.mjs deliver  microarch examples/microarch-soc-accelerator.json out/soc
 
 # figures checked against your own RTL
-node bin/fig-gen.mjs check-rtl --top my_top --files rtl/*.sv --source-root . --work-dir /tmp/figgen --out netlist.json --summary
-node bin/fig-gen.mjs crosscheck datapath my_block.datapath.json --netlist netlist.json
-node bin/fig-gen.mjs expand-cone --netlist netlist.json --instance u_core/u_dec --output err_flag --out gates.json
-node bin/fig-gen.mjs deliver datapath my_block.datapath.json out/my_block --netlist netlist.json
+node cli/fig-gen.mjs check-rtl --top my_top --files rtl/*.sv --source-root . --work-dir /tmp/figgen --out netlist.json --summary
+node cli/fig-gen.mjs crosscheck datapath my_block.datapath.json --netlist netlist.json
+node cli/fig-gen.mjs expand-cone --netlist netlist.json --instance u_core/u_dec --output err_flag --out gates.json
+node cli/fig-gen.mjs deliver datapath my_block.datapath.json out/my_block --netlist netlist.json
 
 # utilities
-node bin/fig-gen.mjs lint-svg out/xor/datapath-pipelined-xor.2col.svg
-node bin/fig-gen.mjs preview  out/xor/datapath-pipelined-xor.2col.svg --scale 2
+node cli/fig-gen.mjs lint-svg out/xor/datapath-pipelined-xor.2col.svg
+node cli/fig-gen.mjs preview  out/xor/datapath-pipelined-xor.2col.svg --scale 2
 node scripts/preview.mjs --out preview.png out/xor/*.svg
-node bin/fig-gen.mjs doctor
+node cli/fig-gen.mjs doctor
 npm test
 ```
 

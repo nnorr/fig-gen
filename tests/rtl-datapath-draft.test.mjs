@@ -97,7 +97,7 @@ test('draft --style rtl-datapath: banks by role, operand selects, operator, cont
     fs.copyFileSync(path.join(root, 'tests/fixtures/rtl/rtl-datapath/iter_unit.sv'), path.join(rtl, 'iter_unit.sv'));
     const { spawnSync } = await import('node:child_process');
     const out = path.join(dir, 'netlist.json');
-    const r = spawnSync(process.execPath, [path.join(root, 'bin/fig-gen.mjs'), 'check-rtl', '--top', 'iter_unit', '--files', path.join(rtl, 'iter_unit.sv'), '--work-dir', path.join(dir, 'work'), '--source-root', rtl, '--out', out], { encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [path.join(root, 'cli/fig-gen.mjs'), 'check-rtl', '--top', 'iter_unit', '--files', path.join(rtl, 'iter_unit.sv'), '--work-dir', path.join(dir, 'work'), '--source-root', rtl, '--out', out], { encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
     const netlist = JSON.parse(fs.readFileSync(out, 'utf8'));
     const { doc, notes } = draftRtlDatapath(netlist, { scope: '' });
@@ -140,7 +140,7 @@ test('draft --style rtl-datapath: an addressed array becomes an inferred memory 
     fs.copyFileSync(path.join(root, 'tests/fixtures/rtl/rtl-datapath/history_buffer.sv'), path.join(rtl, 'history_buffer.sv'));
     const { spawnSync } = await import('node:child_process');
     const out = path.join(dir, 'netlist.json');
-    const r = spawnSync(process.execPath, [path.join(root, 'bin/fig-gen.mjs'), 'check-rtl', '--top', 'history_buffer', '--files', path.join(rtl, 'history_buffer.sv'), '--work-dir', path.join(dir, 'work'), '--source-root', rtl, '--out', out], { encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [path.join(root, 'cli/fig-gen.mjs'), 'check-rtl', '--top', 'history_buffer', '--files', path.join(rtl, 'history_buffer.sv'), '--work-dir', path.join(dir, 'work'), '--source-root', rtl, '--out', out], { encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
     const netlist = JSON.parse(fs.readFileSync(out, 'utf8'));
     const { doc, notes } = draftRtlDatapath(netlist, { scope: '' });
@@ -172,7 +172,7 @@ test('draft --style rtl-datapath: unpacked array ports carry the width of the si
     fs.copyFileSync(path.join(root, 'tests/fixtures/rtl/rtl-datapath/unpacked_ports.sv'), path.join(rtl, 'unpacked_ports.sv'));
     const { spawnSync } = await import('node:child_process');
     const out = path.join(dir, 'netlist.json');
-    const r = spawnSync(process.execPath, [path.join(root, 'bin/fig-gen.mjs'), 'check-rtl', '--top', 'unpacked_ports', '--files', path.join(rtl, 'unpacked_ports.sv'), '--work-dir', path.join(dir, 'work'), '--source-root', rtl, '--out', out], { encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [path.join(root, 'cli/fig-gen.mjs'), 'check-rtl', '--top', 'unpacked_ports', '--files', path.join(rtl, 'unpacked_ports.sv'), '--work-dir', path.join(dir, 'work'), '--source-root', rtl, '--out', out], { encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
     const netlist = JSON.parse(fs.readFileSync(out, 'utf8'));
 
@@ -203,7 +203,7 @@ test('draft --style rtl-datapath: a register that latches a part-select is drawn
     fs.copyFileSync(path.join(root, 'tests/fixtures/rtl/rtl-datapath/latched_slice.sv'), path.join(rtl, 'latched_slice.sv'));
     const { spawnSync } = await import('node:child_process');
     const out = path.join(dir, 'netlist.json');
-    const r = spawnSync(process.execPath, [path.join(root, 'bin/fig-gen.mjs'), 'check-rtl', '--top', 'latched_slice', '--files', path.join(rtl, 'latched_slice.sv'), '--work-dir', path.join(dir, 'work'), '--source-root', rtl, '--out', out], { encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [path.join(root, 'cli/fig-gen.mjs'), 'check-rtl', '--top', 'latched_slice', '--files', path.join(rtl, 'latched_slice.sv'), '--work-dir', path.join(dir, 'work'), '--source-root', rtl, '--out', out], { encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
     const netlist = JSON.parse(fs.readFileSync(out, 'utf8'));
 

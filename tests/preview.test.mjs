@@ -16,7 +16,7 @@ import { PNG_SIGNATURE, contactSheetSvg, rasterizeSvg, renderWithResvg, resvgRea
 import { validateSchema } from '../lib/validate.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const cli = path.join(root, 'bin', 'fig-gen.mjs');
+const cli = path.join(root, 'cli', 'fig-gen.mjs');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'figgen-preview-test-'));
 const example = (name) => path.join(root, 'examples', name);
 const pngSize = (buf) => ({ width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) });
@@ -243,13 +243,13 @@ test('preview: only lib/preview.mjs rasterises with Chrome; doctor only probes i
       else if (/\.(mjs|cjs|js)$/.test(entry.name)) sources.push(rel);
     }
   };
-  for (const dir of ['bin', 'lib', 'scripts']) walk(dir);
+  for (const dir of ['cli', 'lib', 'scripts']) walk(dir);
   const text = (f) => fs.readFileSync(path.join(root, f), 'utf8');
   const importers = sources.filter((f) => /env\/chrome\.mjs/.test(text(f))).sort();
-  assert.deepEqual(importers, ['bin/fig-gen.mjs', 'lib/preview.mjs']);
+  assert.deepEqual(importers, ['cli/fig-gen.mjs', 'lib/preview.mjs']);
   const spawnsChrome = sources.filter((f) => /--headless|--screenshot|--print-to-pdf/.test(text(f)));
   assert.deepEqual(spawnsChrome, ['lib/preview.mjs']);
-  const bin = text('bin/fig-gen.mjs');
+  const bin = text('cli/fig-gen.mjs');
   const doctor = bin.slice(bin.indexOf('async function cmdDoctor'));
   assert.equal(bin.split('findChrome(').length - 1, 1);
   assert.ok(doctor.slice(0, doctor.indexOf('\n}\n')).includes('findChrome('), 'findChrome is called only by doctor');

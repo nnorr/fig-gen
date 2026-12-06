@@ -20,7 +20,7 @@ import { claimedLevel, verifyTiming } from '../lib/timing/verify.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const fx = path.join(here, 'fixtures', 'sim');
-const cli = path.join(root, 'bin', 'fig-gen.mjs');
+const cli = path.join(root, 'cli', 'fig-gen.mjs');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'figgen-timing-'));
 const sim = detectSimulator();
 const noSim = !sim.available && 'verilator not installed';

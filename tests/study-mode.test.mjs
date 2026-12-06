@@ -201,7 +201,7 @@ test('CLI: validate --format study relaxes label/unreadable; draft --format writ
     const terse = wideFigure();
     terse.elements.find((e) => e.id === 'b3').label = 'cls';
     const file = writeFigure(dir, 'terse', terse);
-    const run = (...args) => spawnSync(process.execPath, [path.join(root, 'bin', 'fig-gen.mjs'), 'validate', 'datapath', file, '--quality', 'paper', '--json', ...args], { encoding: 'utf8' });
+    const run = (...args) => spawnSync(process.execPath, [path.join(root, 'cli', 'fig-gen.mjs'), 'validate', 'datapath', file, '--quality', 'paper', '--json', ...args], { encoding: 'utf8' });
     const paper = run();
     assert.equal(paper.status, 1);
     assert.ok(JSON.parse(paper.stdout).diagnostics.some((d) => d.code === 'label/unreadable' && d.severity === 'error'));

@@ -330,7 +330,7 @@ test('G5: the draft command prints its residual checks', async () => {
   nl.inputs = { source_root: dir, files: [{ role: 'rtl', path: 'top.sv', sha256: createHash('sha256').update(fs.readFileSync(rtl)).digest('hex') }] };
   const nlFile = path.join(dir, 'netlist.json');
   fs.writeFileSync(nlFile, JSON.stringify(nl));
-  const bin = new URL('../bin/fig-gen.mjs', import.meta.url).pathname;
+  const bin = new URL('../cli/fig-gen.mjs', import.meta.url).pathname;
   // Paper (default): residuals are judged at paper quality, so one-letter RTL port names are listed.
   const paper = spawnSync(process.execPath, [bin, 'draft', '--view', 'block', '--scope', '', '--netlist', nlFile, '--out', path.join(dir, 'draft.json')], { encoding: 'utf8' });
   assert.equal(paper.status, 0, paper.stderr);

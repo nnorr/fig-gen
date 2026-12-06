@@ -215,7 +215,7 @@ test('N2: the draft command reports layout apart ("residual (layout):" / layout 
   nl.inputs = { source_root: dir, files: [{ role: 'rtl', path: 'top.sv', sha256: createHash('sha256').update(fs.readFileSync(rtl)).digest('hex') }] };
   const nlFile = path.join(dir, 'netlist.json');
   fs.writeFileSync(nlFile, JSON.stringify(nl));
-  const bin = new URL('../bin/fig-gen.mjs', import.meta.url).pathname;
+  const bin = new URL('../cli/fig-gen.mjs', import.meta.url).pathname;
   const run = (...args) => spawnSync(process.execPath, [bin, 'draft', '--netlist', nlFile, ...args], { encoding: 'utf8' });
   const ok = run('--view', 'block', '--scope', '', '--out', path.join(dir, 'a.json'));
   assert.equal(ok.status, 0, ok.stderr);

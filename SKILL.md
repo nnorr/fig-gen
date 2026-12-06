@@ -60,7 +60,7 @@ frontmatter key, makes the skill valid in both Claude Code and Codex.
    RTL, extract a netlist first and author from it:
 
    ```bash
-   node <skill>/bin/fig-gen.mjs check-rtl --top <module> \
+   node <skill>/cli/fig-gen.mjs check-rtl --top <module> \
      --search-path "<repo>/rtl/**" [--search-path "<repo>/ip/*.sv"] \
      --work-dir <scratch dir outside the RTL repo> --source-root <repo root> \
      --out <scratch>/netlist.json --summary
@@ -141,7 +141,7 @@ frontmatter key, makes the skill valid in both Claude Code and Codex.
 5. **Validate after every edit**:
 
    ```bash
-   node <skill>/bin/fig-gen.mjs validate <type> <figure.json> --json
+   node <skill>/cli/fig-gen.mjs validate <type> <figure.json> --json
    ```
 
    Fix only what a diagnostic names, using its `supportedFixes` (`fix:` lines).
