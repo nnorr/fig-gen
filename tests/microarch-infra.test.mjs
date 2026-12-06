@@ -66,3 +66,34 @@ test('crosscheck: open outputs under an attachment prefix are not errors', { ski
     fs.rmSync(workDir, { recursive: true, force: true });
   }
 });
+
+// An interrupt and a data connection between the same two blocks are two
+// links: keepInfra must not turn the data link into an interrupt, in either
+// port order.
+test('microarch draft: keepInfra keeps a data link next to an interrupt between the same blocks', { skip: !detected.available && 'verilator not installed' }, async () => {
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'figgen-test-'));
+  try {
+    for (const order of ['irq_i, data_i', 'data_i, irq_i']) {
+      const src = path.join(workDir, `pair_${order.startsWith('irq') ? 'a' : 'b'}.sv`);
+      const ports = { irq_i: 'input logic irq_i', data_i: 'input logic [31:0] data_i' };
+      fs.writeFileSync(src, `module prod(input logic clk, output logic irq_o, output logic [31:0] data_o);
+  always_ff @(posedge clk) begin irq_o <= ~irq_o; data_o <= data_o + 32'd1; end
+endmodule
+module cons(input logic clk, ${order.split(', ').map((p) => ports[p]).join(', ')}, output logic [31:0] q);
+  always_ff @(posedge clk) q <= irq_i ? data_i : q;
+endmodule
+module pair_top(input logic clk, output logic [31:0] q);
+  logic irq; logic [31:0] data;
+  prod u_prod(.clk(clk), .irq_o(irq), .data_o(data));
+  cons u_cons(.clk(clk), ${order.split(', ').map((p) => `.${p}(${p === 'irq_i' ? 'irq' : 'data'})`).join(', ')}, .q(q));
+endmodule
+`);
+      const netlist = await verilator.extract({ files: [src], top: 'pair_top', work_dir: path.join(workDir, order.length + order[0]), source_root: workDir });
+      const classes = (doc) => (doc.links || []).filter((l) => l.from === 'u_prod' && l.to === 'u_cons').map((l) => l.class).sort();
+      assert.deepEqual(classes(draftMicroarch(netlist).doc), ['data'], order);
+      assert.deepEqual(classes(draftMicroarch(netlist, { keepInfra: true }).doc), ['data', 'interrupt'], order);
+    }
+  } finally {
+    fs.rmSync(workDir, { recursive: true, force: true });
+  }
+});

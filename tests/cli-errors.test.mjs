@@ -46,3 +46,26 @@ test('draft/budget-exceeded shows how to narrow the scope', { skip: !detected.av
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// A scope that is not an instance is the caller's mistake: it was reported as
+// draft/internal-error ("a fig-gen bug"), sending authors the wrong way.
+test('a --scope that is not an instance is an argument error, not a fig-gen bug', { skip: !detected.available && 'verilator not installed' }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'figgen-cli-'));
+  try {
+    const fixture = path.join(dir, 'rtl');
+    fs.mkdirSync(fixture);
+    fs.copyFileSync(path.join(root, 'tests', 'fixtures', 'rtl', 'iface', 'iface_top.sv'), path.join(fixture, 'iface_top.sv'));
+    const netlist = await verilator.extract({ files: [path.join(fixture, 'iface_top.sv')], top: 'iface_top', work_dir: path.join(dir, 'w'), source_root: fixture });
+    const n = path.join(dir, 'n.json');
+    fs.writeFileSync(n, JSON.stringify(netlist));
+    for (const args of [['--view', 'overview'], ['--type', 'microarch'], ['--view', 'block', '--style', 'rtl-datapath']]) {
+      const r = cli(['draft', ...args, '--scope', 'no_such', '--netlist', n, '--out', path.join(dir, 'f.json')]);
+      assert.notEqual(r.status, 0, args.join(' '));
+      assert.match(r.stderr, /^error draft\/bad-argument: scope no_such is not an instance/m, args.join(' '));
+      assert.match(r.stderr, /^ {2}fix: give --scope an instance path/m);
+      assert.doesNotMatch(r.stderr, /internal-error|fig-gen bug/);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

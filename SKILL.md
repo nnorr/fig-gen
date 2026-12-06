@@ -188,17 +188,18 @@ Most of a slow run is polishing that no check asks for. Keep to these:
 | microarch | `fabrics[]` order | the first fabric's bar is highest; off-chip blocks of the first half of fabrics sit above the chip, the rest below |
 | microarch | `attachments[].role` | managers sit above their bar, subordinates below |
 | microarch | `blocks[]` order | left-to-right order within a row when there are fabrics; without fabrics a barycenter sweep orders rows and document order only breaks ties |
-| microarch | `meta.style.connectors` | a link whose ends are over a quarter of the figure apart becomes a named off-page tag pair (default on, `route/connectors`); `false` routes it as a wire |
+| microarch | `meta.style.connectors` | a link routed through the side gutter (its ends are not in the same or adjacent rows) whose ends are over a quarter of the figure diagonal apart becomes a named off-page tag pair (default on, `route/connectors`); `false` routes it as a wire. Long links between adjacent rows stay wires |
 | all | `--format study` | sized to content, print checks relaxed (only when the user wants study, not paper) |
 
 ## When no figure comes out
 
-Every failure prints `error <code>: …` followed by `fix:` lines. Do what the
-first applicable `fix:` says; these are the common cases:
+A failure prints `error <code>: …`, and most codes are followed by `fix:`
+lines. Do what the first applicable `fix:` says; these are the common cases:
 
 | you see | do |
 |---|---|
 | `draft/budget-exceeded` | narrow `--scope` to the child it names, or `--blackbox` it and draft it separately; raise `--budget-seconds` last |
+| `draft/bad-argument` | the `--scope`, `--view`, `--bundle` or gate region names something the netlist does not hold: take the instance path from `check-rtl --summary` |
 | `draft/internal-error` (a fig-gen bug) | `--blackbox` the instance it names, or narrow `--scope`; if it persists, author that part by hand from `check-rtl --summary` and report the bug with the message |
 | `rtl/…` elaboration failure in `check-rtl` | add `--search-path`/`--include`/`--define`; missing modules are auto-stubbed, so a remaining error is usually a real RTL or file-list problem: show it to the user |
 | `deliver/does-not-fit` | the fixes it lists, in order: collapse into covered blocks, raise `max_height_in` (per variant), narrow the scope or split (a)/(b) with `detail_ref`. Never drop hardware |

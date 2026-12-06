@@ -34,3 +34,21 @@ test('an interface instance becomes member nets, and draft connects through it',
     fs.rmSync(workDir, { recursive: true, force: true });
   }
 });
+
+// An interface instance inside a generate block: the reference rewrite looked
+// only at module-level CELLs, so g.l_if.data was declared but nothing drove or
+// read it.
+test('an interface instance in a generate block keeps its connections', { skip: !detected.available && 'verilator not installed' }, async () => {
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'figgen-test-'));
+  const dir = path.join(here, 'fixtures', 'rtl', 'iface_gen');
+  try {
+    const netlist = await verilator.extract({ files: [path.join(dir, 'iface_gen_top.sv')], top: 'iface_gen_top', work_dir: workDir, source_root: dir });
+    const top = netlist.modules.find((m) => m.orig_name === 'iface_gen_top');
+    assert.ok(top.nets.some((n) => n.name === 'g.l_if.data'), top.nets.map((n) => n.name).join(','));
+    assert.deepEqual(top.deps.find((d) => d.target === 'g.l_if.data')?.sources, ['in_i']);
+    assert.equal(top.instances.find((i) => i.name === 'g.u_a').connections.find((c) => c.port === 'd_i').expr.net, 'g.l_if.data');
+    assert.deepEqual(netlist.diagnostics.filter((d) => d.code === 'rtl/xref-unresolved'), []);
+  } finally {
+    fs.rmSync(workDir, { recursive: true, force: true });
+  }
+});
