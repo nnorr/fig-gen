@@ -81,7 +81,17 @@ fonts, so they work on headless servers and in containers. Headless
 Chrome/Chromium is used only if you ask for it (`--rasterizer chrome` or
 `FIGGEN_RASTERIZER=chrome`), or as a fallback where resvg has no binary.
 
-Install as a personal skill (all projects):
+Install as a Claude Code plugin (Node.js dependencies are installed with it):
+
+```text
+/plugin marketplace add nnorr/fig-gen
+/plugin install fig-gen@fig-gen
+```
+
+Then check the tools once: ask Claude to run fig-gen's `doctor`, or run
+`node <plugin dir>/bin/fig-gen.mjs doctor`.
+
+Or install as a personal skill (all projects):
 
 ```bash
 git clone https://github.com/nnorr/fig-gen.git ~/.claude/skills/fig-gen

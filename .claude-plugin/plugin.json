@@ -1,0 +1,12 @@
+{
+  "name": "fig-gen",
+  "displayName": "fig-gen: Hardware Figure Generator",
+  "version": "0.4.0",
+  "description": "Paper-quality hardware figures (datapath, FSM, timing, micro-architecture) from typed JSON, with Verilog/SystemVerilog cross-checks through Verilator.",
+  "author": { "name": "nnorr", "url": "https://github.com/nnorr" },
+  "homepage": "https://github.com/nnorr/fig-gen",
+  "repository": "https://github.com/nnorr/fig-gen",
+  "license": "MIT",
+  "keywords": ["hardware", "rtl", "verilog", "systemverilog", "verilator", "datapath", "fsm", "timing-diagram", "soc", "figures", "ieee"],
+  "skills": ["./"]
+}

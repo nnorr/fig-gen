@@ -1,0 +1,13 @@
+{
+  "name": "fig-gen",
+  "owner": { "name": "nnorr", "url": "https://github.com/nnorr" },
+  "metadata": { "description": "fig-gen: paper-quality hardware figures for Claude Code." },
+  "plugins": [
+    {
+      "name": "fig-gen",
+      "source": "./",
+      "description": "Paper-quality hardware figures (datapath, FSM, timing, micro-architecture) from typed JSON, with RTL cross-checks.",
+      "version": "0.4.0"
+    }
+  ]
+}
