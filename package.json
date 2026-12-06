@@ -1,6 +1,6 @@
 {
   "name": "fig-gen",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "type": "module",
   "description": "Paper-quality hardware figures (datapath, FSM, timing, micro-architecture) from typed JSON, with RTL cross-checks.",
   "license": "MIT",

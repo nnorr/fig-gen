@@ -1,7 +1,7 @@
 {
   "name": "fig-gen",
   "displayName": "fig-gen: Hardware Figure Generator",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Paper-quality hardware figures (datapath, FSM, timing, micro-architecture) from typed JSON, with Verilog/SystemVerilog cross-checks through Verilator.",
   "author": {
     "name": "nnorr",
