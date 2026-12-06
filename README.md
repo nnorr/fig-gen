@@ -71,8 +71,10 @@ subset.
 
 ## INSTALL
 
-Requirements: Node.js ≥ 20, Git. Optional: Verilator 5.x (RTL extraction and
-simulation).
+Requirements: Node.js ≥ 20, Git. Optional: Verilator 5 (RTL extraction needs
+`--json-only`, which Verilator 4.x lacks; tested with 5.028, 5.034 and 5.054).
+Simulation (`simulate`, timing figures from RTL) also needs a C++20 compiler
+with coroutines, e.g. GCC 10 or newer.
 
 No browser is needed. PNG previews (`fig-gen preview`, `deliver --preview`)
 are rasterised by resvg (`@resvg/resvg-js`, prebuilt for Linux x64/arm64 glibc

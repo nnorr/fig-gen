@@ -201,6 +201,8 @@ lines. Do what the first applicable `fix:` says; these are the common cases:
 | `draft/budget-exceeded` | narrow `--scope` to the child it names, or `--blackbox` it and draft it separately; raise `--budget-seconds` last |
 | `draft/bad-argument` | the `--scope`, `--view`, `--bundle` or gate region names something the netlist does not hold: take the instance path from `check-rtl --summary` |
 | `draft/internal-error` (a fig-gen bug) | `--blackbox` the instance it names, or narrow `--scope`; if it persists, author that part by hand from `check-rtl --summary` and report the bug with the message |
+| `rtl/verilator-unavailable` | Verilator is missing or too old (4.x has no `--json-only`): tell the user; without it, author the figure by hand (validate and deliver still work, only RTL cross-checks are skipped) |
+| `sim/compiler-unsupported` | the machine's g++ predates C++20 coroutines (GCC < 10): rerun with a newer GCC first on PATH (RHEL: `source /opt/rh/gcc-toolset-13/enable`), or use a VCD the user already has |
 | `rtl/…` elaboration failure in `check-rtl` | add `--search-path`/`--include`/`--define`; missing modules are auto-stubbed, so a remaining error is usually a real RTL or file-list problem: show it to the user |
 | `deliver/does-not-fit` | the fixes it lists, in order: collapse into covered blocks, raise `max_height_in` (per variant), narrow the scope or split (a)/(b) with `detail_ref`. Never drop hardware |
 | `region/wire-hugs-frame`, `route/*`, `wire/*` after layout | change spacing or order with the levers above; two tries, then report |

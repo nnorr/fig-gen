@@ -768,7 +768,12 @@ if (!handler) {
     // An uncaught error is a fig-gen bug: one readable line, the site, and the
     // ways around it. FIGGEN_DEBUG=1 prints the stack.
     const at = bugSite(error);
-    if (error instanceof SyntaxError && /JSON/.test(error.message)) {
+    // An error that carries a diagnostic is an expected condition (a missing
+    // or unsupported tool), not a bug: print it with its fixes.
+    if (error.diagnostic) {
+      console.error(withFixes(error.diagnostic));
+      process.exitCode = EXIT.fail;
+    } else if (error instanceof SyntaxError && /JSON/.test(error.message)) {
       console.error(withFixes({ code: 'input/invalid-json', severity: 'error', message: `an input file is not valid JSON: ${error.message}`, supportedFixes: ['fix the JSON at the position given (a missing comma or brace is the usual cause), then validate'] }));
       process.exitCode = EXIT.fail;
     } else console.error(withFixes({

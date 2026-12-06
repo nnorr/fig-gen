@@ -266,10 +266,16 @@ test('BFM generator: port maps are validated; the wrapper drives the mapped port
   }
 });
 
-test('simulation: a user testbench runs, and vcd2wave shows the counter counting', { skip: noSim }, () => {
+// A machine whose C++ compiler predates coroutines cannot build --timing
+// simulations at all; that is reported (sim/compiler-unsupported), and the
+// simulation tests skip rather than fail.
+const compilerUnsupported = (r) => r.diagnostics?.[0]?.code === 'sim/compiler-unsupported';
+
+test('simulation: a user testbench runs, and vcd2wave shows the counter counting', { skip: noSim }, (t) => {
   const dir = tmp();
   try {
     const r = simulate({ rtlFiles: [path.join(fx, 'counter.sv')], stimulusFiles: [path.join(fx, 'tb_counter.sv')], top: 'tb_counter', workDir: dir, allowFixtureEvidence: true });
+    if (compilerUnsupported(r)) { t.skip(r.diagnostics[0].message); return; }
     assert.equal(r.ok, true, r.diagnostics.map((d) => d.message).join('; '));
     assert.equal(r.evidence.simulator.id, 'verilator');
     assert.equal(r.evidence.stimulus.kind, 'sv-testbench');
@@ -287,7 +293,7 @@ test('simulation: a user testbench runs, and vcd2wave shows the counter counting
   }
 });
 
-test('simulation: generated BFMs drive AHB-Lite, APB, AXI4-Lite and valid/ready fixtures through their scenarios', { skip: noSim }, () => {
+test('simulation: generated BFMs drive AHB-Lite, APB, AXI4-Lite and valid/ready fixtures through their scenarios', { skip: noSim }, (t) => {
   const dir = tmp();
   try {
     const run = (name) => {
@@ -296,12 +302,14 @@ test('simulation: generated BFMs drive AHB-Lite, APB, AXI4-Lite and valid/ready 
       const work = path.join(dir, name);
       const gen = writeBfm(pm, sc, path.join(work, 'bfm'));
       const r = simulate({ rtlFiles: [path.join(fx, `${name}.sv`)], stimulusFiles: [gen.file], stimulusKind: 'bfm-script', top: gen.top, workDir: work, allowFixtureEvidence: true });
+      if (compilerUnsupported(r)) return { unsupported: r };
       assert.equal(r.ok, true, `${name}: ${r.diagnostics.map((d) => d.message).join('; ')}`);
       assert.match(fs.readFileSync(path.join(work, 'run.log'), 'utf8'), /BFM RESULT: pass/);
       assert.equal(r.evidence.stimulus.kind, 'bfm-script');
       return { r, top: gen.top };
     };
     const ahb = run('ahb_reg');
+    if (ahb.unsupported) { t.skip(ahb.unsupported.diagnostics[0].message); return; }
     const ahbRun = vcdToTiming(ahb.r.vcd, { clock: `${ahb.top}.hclk`, signals: [`${ahb.top}.dut.htrans`, `${ahb.top}.dut.hwrite`, `${ahb.top}.dut.hrdata`], from: 3, cycles: 12 });
     assert.deepEqual(ahbRun.diagnostics.filter((d) => d.severity === 'error'), []);
     const ahbLanes = ahbRun.doc.wavejson.signal;
@@ -365,6 +373,28 @@ test('CLI: bfm writes the wrapper, vcd2wave writes a timing IR, sim-compare exit
     assert.equal(c.status, 1);
     assert.match(c.stdout, /in valid @ cycle 0: drawn 0, simulated 1/);
     assert.equal(node(['simulate']).status, 2);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// GCC before 10 rejects -fcoroutines, so no --timing simulation can build on
+// that machine: reported as the compiler's limit with the way around it.
+test('simulation: a compiler without coroutines is sim/compiler-unsupported', () => {
+  const dir = tmp();
+  try {
+    const fake = path.join(dir, 'verilator');
+    fs.writeFileSync(fake, `#!/bin/sh
+case "$*" in *--version*) echo "Verilator 5.028 2024-08-21 rev v5.028"; exit 0;; esac
+echo "g++: error: unrecognized command line option '-fcoroutines'; did you mean '-fc-prototypes'?"
+echo "%Error: make -C obj -f Vtb_counter.mk -j 1 exited with 2"
+exit 2
+`);
+    fs.chmodSync(fake, 0o755);
+    const r = simulate({ rtlFiles: [path.join(fx, 'counter.sv')], stimulusFiles: [path.join(fx, 'tb_counter.sv')], top: 'tb_counter', workDir: path.join(dir, 'w'), allowFixtureEvidence: true }, { env: { ...process.env, FIGGEN_VERILATOR: fake } });
+    assert.equal(r.ok, false);
+    assert.equal(r.diagnostics[0].code, 'sim/compiler-unsupported');
+    assert.match(r.diagnostics[0].supportedFixes[0], /GCC 10 or newer/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

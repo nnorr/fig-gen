@@ -69,3 +69,28 @@ test('a --scope that is not an instance is an argument error, not a fig-gen bug'
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// Verilator 4.x has no --json-only: doctor called it available and check-rtl
+// failed as internal-error. It is now unavailable, with the reason and fixes.
+test('a Verilator without --json-only is reported as unsupported, not a fig-gen bug', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'figgen-cli-'));
+  try {
+    const fake = path.join(dir, 'verilator');
+    fs.writeFileSync(fake, '#!/bin/sh\nfor a in "$@"; do case "$a" in --json-only) echo "%Error: Invalid Option: --json-only" >&2; exit 1;; esac; done\necho "Verilator 4.028 2020-02-06 rev v4.026"\n');
+    fs.chmodSync(fake, 0o755);
+    fs.mkdirSync(path.join(dir, 'rtl'));
+    fs.copyFileSync(path.join(root, 'tests', 'fixtures', 'rtl', 'iface', 'iface_top.sv'), path.join(dir, 'rtl', 'iface_top.sv'));
+    const env = { ...process.env, FIGGEN_VERILATOR: fake };
+    const run = (args) => spawnSync(process.execPath, [path.join(root, 'cli', 'fig-gen.mjs'), ...args], { encoding: 'utf8', env });
+    const doctor = JSON.parse(run(['doctor']).stdout);
+    assert.equal(doctor.checks.verilator.available, false);
+    assert.match(doctor.checks.verilator.reason, /4\.028 has no --json-only/);
+    const r = run(['check-rtl', '--top', 'iface_top', '--files', path.join(dir, 'rtl', 'iface_top.sv'), '--source-root', path.join(dir, 'rtl'), '--work-dir', path.join(dir, 'w'), '--out', path.join(dir, 'n.json')]);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /^error rtl\/verilator-unavailable: /m);
+    assert.match(r.stderr, /^ {2}fix: install a current Verilator 5 release/m);
+    assert.doesNotMatch(r.stderr, /internal-error/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

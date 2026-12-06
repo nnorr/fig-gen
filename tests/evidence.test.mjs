@@ -87,10 +87,8 @@ test('Verilator extraction detects any mutation of an RTL input', async () => {
     const fake = path.join(user, 'fake-verilator');
     fs.writeFileSync(src, 'module real; endmodule\n');
     fs.writeFileSync(fake, `#!/bin/sh
-if [ "$1" = "--version" ]; then
-  echo "Verilator 5.000"
-  exit 0
-fi
+# A version query (alone, or behind the --json-only capability probe).
+case " $* " in *" --version "*) echo "Verilator 5.000"; exit 0;; esac
 echo '// mutated by fake extractor' >> '${src}'
 echo '%Error: deliberate fake failure' >&2
 exit 1
